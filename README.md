@@ -1,11 +1,21 @@
-<div align="center">
+# Finanças - MVP 1.0 (React Native / Expo)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Projeto inicial do aplicativo de gestão financeira pessoal (MVP 1.0).
 
-  <h1>Built with AI Studio</h2>
+Requisitos:
+- Node.js (18+ recomendado)
+- Expo CLI
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+Como rodar:
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+```bash
+npm install
+npx expo start
+```
 
-</div>
+Abra no emulador ou no aplicativo Expo Go.
+
+Próximos passos:
+- Implementar modelos e lógica de distribuição automática
+- Persistência local com `expo-sqlite`
+- Testes e documentação de uso

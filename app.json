@@ -1,0 +1,13 @@
+{
+    "expo": {
+        "name": "Finanças",
+        "slug": "financas-app",
+        "version": "1.0.0",
+        "sdkVersion": "57.0.8",
+        "platforms": [
+            "ios",
+            "android",
+            "web"
+        ]
+    }
+}
