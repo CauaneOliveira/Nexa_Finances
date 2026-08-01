@@ -22,9 +22,9 @@ const INITIAL_EXPENSES: Expense[] = [
 ];
 
 const INITIAL_GOALS: Goal[] = [
-  { id: 1, name: 'Reserva de emergência', targetValue: 15000, accumulated: 6750, priority: 5, percent: 40 },
-  { id: 2, name: 'Viagem de Férias', targetValue: 10000, accumulated: 1200, priority: 3, percent: 30 },
-  { id: 3, name: 'Troca de Notebook', targetValue: 6000, accumulated: 800, priority: 2, percent: 20 }
+  { id: 1, name: 'Reserva de emergência', targetValue: 15000, accumulated: 6750, priority: 5, percent: 40, isCumulative: true },
+  { id: 2, name: 'Viagem de Férias', targetValue: 10000, accumulated: 1200, priority: 3, percent: 30, isCumulative: true },
+  { id: 3, name: 'Troca de Notebook', targetValue: 6000, accumulated: 800, priority: 2, percent: 20, isCumulative: true }
 ];
 
 const INITIAL_SNAPSHOTS: MonthlySnapshot[] = [
@@ -163,7 +163,7 @@ export async function getGoals(): Promise<Goal[]> {
   return goals.sort((a, b) => (b.priority || 1) - (a.priority || 1) || a.id - b.id);
 }
 
-export async function addGoal(data: { name: string; targetValue: number; accumulated?: number; priority?: number; percent?: number | null }): Promise<Goal> {
+export async function addGoal(data: { name: string; targetValue: number; accumulated?: number; priority?: number; percent?: number | null; isCumulative?: boolean }): Promise<Goal> {
   const goals = await getGoals();
   const nextId = goals.length > 0 ? Math.max(...goals.map(g => g.id)) + 1 : 1;
   const newGoal: Goal = {
@@ -172,7 +172,8 @@ export async function addGoal(data: { name: string; targetValue: number; accumul
     targetValue: Number(data.targetValue) || 0,
     accumulated: Number(data.accumulated) || 0,
     priority: Number(data.priority) || 1,
-    percent: data.percent !== null && data.percent !== undefined && !isNaN(data.percent) ? Number(data.percent) : null
+    percent: data.percent !== null && data.percent !== undefined && !isNaN(data.percent) ? Number(data.percent) : null,
+    isCumulative: data.isCumulative !== undefined ? Boolean(data.isCumulative) : true
   };
   goals.push(newGoal);
   saveToStorage(STORAGE_KEYS.GOALS, goals);
@@ -369,6 +370,18 @@ export async function closeMonthlyAllocation(
   }));
   const allAllocations = loadFromStorage<Allocation[]>(STORAGE_KEYS.ALLOCATIONS, []);
   saveToStorage(STORAGE_KEYS.ALLOCATIONS, [...allAllocations, ...allocations]);
+
+  // Reset non-cumulative goals accumulated for the next month
+  let updatedGoals = false;
+  for (const g of goals) {
+    if (g.isCumulative === false) {
+      g.accumulated = 0;
+      updatedGoals = true;
+    }
+  }
+  if (updatedGoals) {
+    saveToStorage(STORAGE_KEYS.GOALS, goals);
+  }
 
   const nextMonth = advanceToNextMonth(currentMonth);
 

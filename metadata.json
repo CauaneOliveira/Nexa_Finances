@@ -1,5 +1,5 @@
 {
-  "name": "Finanças",
+  "name": "Nexa Finances",
   "description": "Aplicativo de gestão financeira pessoal e distribuição de saldo para metas",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

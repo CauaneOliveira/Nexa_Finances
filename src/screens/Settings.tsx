@@ -213,7 +213,7 @@ export default function SettingsScreen({ darkMode, onToggleDarkMode }: SettingsS
       <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
         <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
           <Info className="w-5 h-5 text-slate-600 dark:text-slate-400" />
-          Sobre o Finanças
+          Sobre o Nexa Finances
         </h2>
 
         <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">

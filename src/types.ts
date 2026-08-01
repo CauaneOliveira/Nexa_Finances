@@ -24,6 +24,7 @@ export interface Goal {
   accumulated: number;
   priority: number;
   percent: number | null;
+  isCumulative?: boolean;
 }
 
 export interface Allocation {

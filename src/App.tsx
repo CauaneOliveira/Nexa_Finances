@@ -57,7 +57,7 @@ export default function App() {
                 <Wallet className="w-5 h-5" />
               </div>
               <div className="flex flex-col">
-                <span className="font-bold text-slate-900 dark:text-slate-100 text-lg leading-tight tracking-tight">Finanças</span>
+                <span className="font-bold text-slate-900 dark:text-slate-100 text-lg leading-tight tracking-tight">Nexa Finances</span>
                 <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Gestão & Alocação de Metas</span>
               </div>
             </div>
@@ -134,7 +134,7 @@ export default function App() {
       {/* Simple Footer */}
       <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-4 text-center text-xs text-slate-400 dark:text-slate-500 transition-colors">
         <div className="max-w-6xl mx-auto px-4">
-          Finanças &copy; {new Date().getFullYear()} &bull; Gestão Financeira Pessoal
+          Nexa Finances &copy; {new Date().getFullYear()} &bull; Gestão Financeira Pessoal
         </div>
       </footer>
     </div>

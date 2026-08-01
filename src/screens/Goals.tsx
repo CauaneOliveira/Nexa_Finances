@@ -11,6 +11,8 @@ interface GoalsScreenProps {
 export default function GoalsScreen({ onNavigate }: GoalsScreenProps) {
   const [name, setName] = useState('');
   const [targetValue, setTargetValue] = useState('');
+  const [initialValue, setInitialValue] = useState('');
+  const [isCumulative, setIsCumulative] = useState(true);
   const [priority, setPriority] = useState('3');
   const [percentInput, setPercentInput] = useState('');
   const [items, setItems] = useState<Goal[]>([]);
@@ -26,8 +28,10 @@ export default function GoalsScreen({ onNavigate }: GoalsScreenProps) {
   const [editingGoalId, setEditingGoalId] = useState<number | null>(null);
   const [editName, setEditName] = useState<string>('');
   const [editTargetValue, setEditTargetValue] = useState<string>('');
+  const [editAccumulated, setEditAccumulated] = useState<string>('');
   const [editPriority, setEditPriority] = useState<string>('3');
   const [editPercent, setEditPercent] = useState<string>('');
+  const [editIsCumulative, setEditIsCumulative] = useState<boolean>(true);
 
   useEffect(() => {
     load();
@@ -86,6 +90,15 @@ export default function GoalsScreen({ onNavigate }: GoalsScreenProps) {
       }
     }
 
+    let numInitial = 0;
+    if (initialValue.trim()) {
+      numInitial = parseFloat(initialValue.replace(',', '.'));
+      if (isNaN(numInitial) || numInitial < 0) {
+        setError('Insira um valor inicial válido.');
+        return;
+      }
+    }
+
     let pct: number | null = null;
     if (percentInput.trim()) {
       pct = parseFloat(percentInput.replace(',', '.'));
@@ -99,14 +112,17 @@ export default function GoalsScreen({ onNavigate }: GoalsScreenProps) {
     await addGoal({
       name: name.trim(),
       targetValue: numTarget,
-      accumulated: 0,
+      accumulated: numInitial,
       priority: parseInt(priority, 10) || 1,
-      percent: pct
+      percent: pct,
+      isCumulative: isCumulative
     });
 
     setName('');
     setTargetValue('');
+    setInitialValue('');
     setPercentInput('');
+    setIsCumulative(true);
     await allocateForMonth();
     await load();
   }
@@ -121,8 +137,10 @@ export default function GoalsScreen({ onNavigate }: GoalsScreenProps) {
     setEditingGoalId(goal.id);
     setEditName(goal.name);
     setEditTargetValue(goal.targetValue > 0 ? goal.targetValue.toString() : '');
+    setEditAccumulated(goal.accumulated ? goal.accumulated.toString() : '0');
     setEditPriority(goal.priority ? goal.priority.toString() : '3');
     setEditPercent(goal.percent !== null && goal.percent !== undefined ? goal.percent.toString() : '');
+    setEditIsCumulative(goal.isCumulative !== false);
     setError(null);
   }
 
@@ -146,6 +164,15 @@ export default function GoalsScreen({ onNavigate }: GoalsScreenProps) {
       }
     }
 
+    let accVal = 0;
+    if (editAccumulated.trim()) {
+      accVal = parseFloat(editAccumulated.replace(',', '.'));
+      if (isNaN(accVal) || accVal < 0) {
+        setError('Insira um saldo acumulado válido.');
+        return;
+      }
+    }
+
     let pct: number | null = null;
     if (editPercent.trim()) {
       pct = parseFloat(editPercent.replace(',', '.'));
@@ -159,9 +186,10 @@ export default function GoalsScreen({ onNavigate }: GoalsScreenProps) {
     await updateGoal(goal.id, {
       name: editName.trim(),
       targetValue: targetVal,
-      accumulated: goal.accumulated,
+      accumulated: accVal,
       priority: parseInt(editPriority, 10) || 1,
-      percent: pct
+      percent: pct,
+      isCumulative: editIsCumulative
     });
 
     setEditingGoalId(null);
@@ -407,61 +435,92 @@ export default function GoalsScreen({ onNavigate }: GoalsScreenProps) {
           </div>
         )}
 
-        <form onSubmit={onAdd} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="md:col-span-2">
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nome da Alocação / Destino</label>
-            <input
-              type="text"
-              placeholder="Ex: Reserva, Lazer, Investimentos, Trocar Carro"
-              value={name}
-              onChange={e => setName(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-900 transition-all"
-            />
+        <form onSubmit={onAdd} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="sm:col-span-2 md:col-span-3">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nome da Alocação / Destino</label>
+              <input
+                type="text"
+                placeholder="Ex: Reserva, Lazer, Investimentos, Trocar Carro"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-900 transition-all"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Valor Inicial (R$)</label>
+              <input
+                type="number"
+                step="0.01"
+                placeholder="Ex: 500,00"
+                value={initialValue}
+                onChange={e => setInitialValue(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-900 transition-all"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Valor Alvo (Opcional)</label>
+              <input
+                type="number"
+                step="0.01"
+                placeholder="Vazio = Contínuo"
+                value={targetValue}
+                onChange={e => setTargetValue(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-900 transition-all"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Prioridade (1 - 5)</label>
+              <select
+                value={priority}
+                onChange={e => setPriority(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-900 transition-all"
+              >
+                <option value="5">5 - Muito Alta</option>
+                <option value="4">4 - Alta</option>
+                <option value="3">3 - Média</option>
+                <option value="2">2 - Baixa</option>
+                <option value="1">1 - Mínima</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Percentual Fixo (%)</label>
+              <input
+                type="number"
+                step="1"
+                placeholder="Opcional (Ex: 40)"
+                value={percentInput}
+                onChange={e => setPercentInput(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-900 transition-all"
+              />
+            </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Valor Alvo (Opcional)</label>
-            <input
-              type="number"
-              step="0.01"
-              placeholder="Vazio = Contínuo"
-              value={targetValue}
-              onChange={e => setTargetValue(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-900 transition-all"
-            />
-          </div>
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <label className="flex items-start gap-2.5 cursor-pointer select-none group">
+              <input
+                type="checkbox"
+                checked={isCumulative}
+                onChange={e => setIsCumulative(e.target.checked)}
+                className="mt-0.5 rounded text-sky-600 focus:ring-sky-500 w-4 h-4 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 cursor-pointer"
+              />
+              <div>
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                  Valor adicionado no futuro é acumulável mês a mês
+                </span>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
+                  Se marcado, os valores adicionados acumulam nos meses seguintes (ex: Reserva, Poupança). Se desmarcado, a alocação reseta ao fechar o mês.
+                </p>
+              </div>
+            </label>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Prioridade (1 - 5)</label>
-            <select
-              value={priority}
-              onChange={e => setPriority(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-900 transition-all"
-            >
-              <option value="5">5 - Muito Alta</option>
-              <option value="4">4 - Alta</option>
-              <option value="3">3 - Média</option>
-              <option value="2">2 - Baixa</option>
-              <option value="1">1 - Mínima</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Percentual Fixo (%)</label>
-            <input
-              type="number"
-              step="1"
-              placeholder="Opcional (Ex: 40)"
-              value={percentInput}
-              onChange={e => setPercentInput(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-900 transition-all"
-            />
-          </div>
-
-          <div className="md:col-span-3 flex items-end justify-end">
             <button
               type="submit"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium rounded-lg shadow-xs transition-colors cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium rounded-lg shadow-xs transition-colors cursor-pointer shrink-0"
             >
               <Plus className="w-4 h-4" />
               Criar Alocação
@@ -517,6 +576,18 @@ export default function GoalsScreen({ onNavigate }: GoalsScreenProps) {
                       </div>
 
                       <div>
+                        <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Saldo Acumulado (R$)</label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          placeholder="Ex: 500,00"
+                          value={editAccumulated}
+                          onChange={e => setEditAccumulated(e.target.value)}
+                          className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-sky-500"
+                        />
+                      </div>
+
+                      <div>
                         <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Valor Alvo (R$)</label>
                         <input
                           type="number"
@@ -556,22 +627,34 @@ export default function GoalsScreen({ onNavigate }: GoalsScreenProps) {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-sky-200/80 dark:border-sky-800">
-                      <button
-                        type="button"
-                        onClick={cancelEditingGoal}
-                        className="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-lg text-xs transition-colors cursor-pointer"
-                      >
-                        Cancelar
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSaveGoal(goal)}
-                        className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-lg text-xs shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Salvar Alterações
-                      </button>
+                    <div className="pt-2 border-t border-sky-200/80 dark:border-sky-800 flex items-center justify-between gap-3">
+                      <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-slate-800 dark:text-slate-200">
+                        <input
+                          type="checkbox"
+                          checked={editIsCumulative}
+                          onChange={e => setEditIsCumulative(e.target.checked)}
+                          className="rounded text-sky-600 focus:ring-sky-500 w-4 h-4 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 cursor-pointer"
+                        />
+                        <span>Valor adicionado no futuro é acumulável mês a mês</span>
+                      </label>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={cancelEditingGoal}
+                          className="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-lg text-xs transition-colors cursor-pointer"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSaveGoal(goal)}
+                          className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-lg text-xs shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Salvar Alterações
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ) : (
@@ -585,6 +668,7 @@ export default function GoalsScreen({ onNavigate }: GoalsScreenProps) {
                       suggestedAllocation={alloc.amount}
                       allocationReason={alloc.reason}
                       addedThisMonth={monthlyDeposits[goal.id] || 0}
+                      isCumulative={goal.isCumulative !== false}
                       onDeposit={(amt) => handleDeposit(goal.id, goal.name, amt)}
                       onSetDeposit={(amt) => handleSetDeposit(goal.id, goal.name, amt)}
                     />

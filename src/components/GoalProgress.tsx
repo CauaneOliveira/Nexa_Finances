@@ -10,6 +10,7 @@ interface GoalProgressProps {
   suggestedAllocation?: number;
   allocationReason?: string;
   addedThisMonth?: number;
+  isCumulative?: boolean;
   onDeposit?: (amount: number) => void;
   onSetDeposit?: (amount: number) => void;
 }
@@ -23,6 +24,7 @@ export default function GoalProgress({
   suggestedAllocation = 0,
   allocationReason,
   addedThisMonth = 0,
+  isCumulative = true,
   onDeposit,
   onSetDeposit
 }: GoalProgressProps) {
@@ -62,12 +64,19 @@ export default function GoalProgress({
 
   return (
     <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs mb-3 hover:border-slate-300 dark:hover:border-slate-700 transition-all space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <div className="p-1.5 bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 rounded-lg">
             {isGoalWithTarget ? <Target className="w-4 h-4" /> : <PieChart className="w-4 h-4" />}
           </div>
           <span className="font-semibold text-slate-800 dark:text-slate-100">{name}</span>
+          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${
+            isCumulative
+              ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/80'
+              : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/80'
+          }`} title={isCumulative ? 'Os valores adicionados acumulam nos próximos meses' : 'O valor não acumula nos próximos meses (reseta ao mudar de mês)'}>
+            {isCumulative ? 'Acumulável' : 'Não Acumulável'}
+          </span>
         </div>
         {isGoalWithTarget ? (
           <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${displayPercent >= 100 ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' : 'bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300'}`}>
