@@ -90,12 +90,8 @@ Nexa_Finances/
 
 Para entender o produto em profundidade, consulte as páginas da Wiki:
 
-- [Visão Geral do Produto](./wiki/Visao-Geral.md)
-- [Funcionalidades Detalhadas](./wiki/Funcionalidades.md)
-- [Algoritmo de Alocação de Saldo](./wiki/Algoritmo-de-Alocacao.md)
-- [Arquitetura Técnica](./wiki/Arquitetura-Tecnica.md)
-- [Guia de Instalação e Uso](./wiki/Guia-de-Instalacao.md)
-- [Roadmap](./wiki/Roadmap.md)
+- [Visão Geral do Produto](https://github.com/CauaneOliveira/Nexa_Finances/wiki/Visão-Geral-do-Produto)
+
 
 ---
 
