@@ -1,10 +1,22 @@
+# dependências
 node_modules/
-.expo/
-.expo-shared/
-.gradle/
-.gradle*
-android/
-ios/
-web-build/
+
+# build
+dist/
+*.tsbuildinfo
+
+# logs
 *.log
+npm-debug.log*
+
+# ambiente
 .env
+.env.*
+!.env.example
+
+# editor / sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
