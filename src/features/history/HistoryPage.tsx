@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getAllMonthlySnapshots } from '@/shared/services/financeService';
-import { formatMonthName } from '@/shared/utils/month';
+import { formatMonthName } from '@/shared/utils/date';
 import { MonthlySnapshot } from '@/shared/types';
 import { Calendar, ArrowUpRight, ArrowDownRight, Target, Wallet, PieChart, ChevronDown } from 'lucide-react';
 import { formatBRL } from '@/shared/utils/currency';

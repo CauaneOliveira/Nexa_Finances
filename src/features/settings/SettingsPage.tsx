@@ -101,7 +101,7 @@ export default function SettingsPage({ darkMode, onToggleDarkMode }: SettingsPag
 
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {confirmModal === 'clear'
-                ? 'Tem certeza de que deseja apagar absolutamente todos os dados? Todas as receitas, despesas e metas serão excluídas permanentemente.'
+                ? 'Tem certeza de que deseja apagar absolutamente todos os dados? Todas as receitas, despesas, metas e carteira de investimentos serão excluídas permanentemente.'
                 : 'Tem certeza de que deseja substituir os dados atuais pelos dados padrão de exemplo?'}
             </p>
 

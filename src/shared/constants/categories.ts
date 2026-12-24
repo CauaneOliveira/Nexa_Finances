@@ -1,3 +1,5 @@
+export const INCOME_SOURCES = ['Salário', 'Freelance', 'Investimentos', 'Vendas', 'Bonificação', 'Outros'] as const;
+
 export const EXPENSE_CATEGORIES = [
   'Moradia',
   'Alimentação',

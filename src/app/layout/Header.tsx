@@ -1,5 +1,5 @@
 import { Wallet, Sun, Moon } from 'lucide-react';
-import { NAV_ITEMS } from '@/app/navigation';
+import { NAV_ITEMS, isNavItemActive } from '@/app/navigation';
 import type { TabType } from '@/shared/types';
 
 interface HeaderProps {
@@ -33,7 +33,7 @@ export default function Header({ activeTab, onNavigate, darkMode, onToggleDarkMo
             <nav className="hidden md:flex items-center gap-1">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
-                const isActive = activeTab === item.id;
+                const isActive = isNavItemActive(item.id, activeTab);
                 return (
                   <button
                     key={item.id}
@@ -68,7 +68,7 @@ export default function Header({ activeTab, onNavigate, darkMode, onToggleDarkMo
       <div className="md:hidden border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1.5 flex justify-around overflow-x-auto transition-colors">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const isActive = activeTab === item.id;
+          const isActive = isNavItemActive(item.id, activeTab);
           return (
             <button
               key={item.id}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Instala o Nexa Finances (Termux/Android ou Linux).
-# Uso: bash scripts/instalar.sh
+# Uso: bash termux/instalar.sh
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -33,9 +33,14 @@ info "Node $(node -v) / npm $(npm -v)"
 info "Instalando dependências"
 if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
+if [ ! -f .env ]; then
+  cp .env.example .env
+  info "Criei o arquivo .env. Para usar a análise de ativos com IA, coloque sua GEMINI_API_KEY nele."
+fi
+
 info "Gerando a versão final do site"
 npm run build
 
-chmod +x scripts/*.sh 2>/dev/null || true
+chmod +x termux/*.sh 2>/dev/null || true
 
-info "Pronto! Para ligar o servidor: bash scripts/iniciar.sh"
+info "Pronto! Para ligar o servidor: bash termux/iniciar.sh"

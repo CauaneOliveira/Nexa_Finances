@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import type { TabType } from '@/shared/types';
 import { initDB } from '@/shared/services/financeService';
 import { useTheme } from '@/shared/hooks/useTheme';
+import { isTransactionsTab } from '@/app/navigation';
 import Header from '@/app/layout/Header';
 import Footer from '@/app/layout/Footer';
 import DashboardPage from '@/features/dashboard/DashboardPage';
-import IncomePage from '@/features/income/IncomePage';
-import ExpensesPage from '@/features/expenses/ExpensesPage';
+import TransactionsPage from '@/features/transactions/TransactionsPage';
 import GoalsPage from '@/features/goals/GoalsPage';
+import InvestmentsPage from '@/features/investments/InvestmentsPage';
 import HistoryPage from '@/features/history/HistoryPage';
 import SettingsPage from '@/features/settings/SettingsPage';
 
@@ -28,9 +29,9 @@ export default function App() {
       {/* Main Content Area */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 md:py-8">
         {activeTab === 'dashboard' && <DashboardPage onNavigate={navigate} />}
-        {activeTab === 'receitas' && <IncomePage />}
-        {activeTab === 'despesas' && <ExpensesPage />}
+        {isTransactionsTab(activeTab) && <TransactionsPage />}
         {activeTab === 'metas' && <GoalsPage onNavigate={navigate} />}
+        {activeTab === 'investimentos' && <InvestmentsPage />}
         {activeTab === 'historico' && <HistoryPage />}
         {activeTab === 'config' && <SettingsPage darkMode={darkMode} onToggleDarkMode={toggleDarkMode} />}
       </main>

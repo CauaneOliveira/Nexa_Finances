@@ -7,6 +7,8 @@ export const STORAGE_KEYS = {
   ALLOCATIONS: 'financas_allocations',
   SNAPSHOTS: 'financas_snapshots',
   CURRENT_MONTH: 'financas_current_month',
+  INVESTMENTS: 'financas_investments',
+  ASSET_ANALYSES: 'financas_asset_analyses',
 };
 
 export const INITIALIZED_KEY = 'financas_initialized';

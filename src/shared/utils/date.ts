@@ -11,3 +11,12 @@ export function formatMonthName(monthStr: string): string {
   }
   return monthStr;
 }
+
+/** Data e hora curtas: "23/12/2026 às 18:45". */
+export function formatDateTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const data = d.toLocaleDateString('pt-BR');
+  const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return `${data} às ${hora}`;
+}

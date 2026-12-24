@@ -1,5 +1,5 @@
 import { CalendarCheck, CheckCircle2, ArrowRight } from 'lucide-react';
-import { formatMonthName } from '@/shared/utils/month';
+import { formatMonthName } from '@/shared/utils/date';
 
 interface CloseMonthCardProps {
   currentMonth: string;

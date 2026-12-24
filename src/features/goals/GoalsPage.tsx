@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { addGoal, getGoals, deleteGoal, setGoalPercent, updateGoal, allocateForMonth, getIncomes, getExpenses, depositToGoal, setMonthlyDeposit, getMonthlyDeposits, getCurrentMonth, closeMonthlyAllocation } from '@/shared/services/financeService';
-import { formatMonthName } from '@/shared/utils/month';
+import { formatMonthName } from '@/shared/utils/date';
 import { Goal, Income, Expense } from '@/shared/types';
 import GoalProgress from '@/shared/components/GoalProgress';
 import { Plus, Trash2, Percent, Award, RefreshCw, AlertCircle, PieChart, CheckCircle2, Calendar, Pencil, Edit2, X } from 'lucide-react';

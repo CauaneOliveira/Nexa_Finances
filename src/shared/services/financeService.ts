@@ -1,6 +1,6 @@
 import type { Income, Expense, Goal, Allocation, MonthlySnapshot, GoalSnapshotDetail } from '@/shared/types';
 import { STORAGE_KEYS, INITIALIZED_KEY, loadFromStorage, saveToStorage } from './storage';
-import { INITIAL_INCOMES, INITIAL_EXPENSES, INITIAL_GOALS, INITIAL_SNAPSHOTS } from '@/shared/data/seed';
+import { INITIAL_INCOMES, INITIAL_EXPENSES, INITIAL_GOALS, INITIAL_SNAPSHOTS, INITIAL_INVESTMENTS, EMPTY_INVESTMENTS, INITIAL_ASSET_ANALYSES } from '@/shared/data/seed';
 
 export function initDB(): void {
   const initialized = localStorage.getItem(INITIALIZED_KEY);
@@ -22,6 +22,13 @@ export function initDB(): void {
     }
     localStorage.setItem(INITIALIZED_KEY, 'true');
   }
+  // Garante as chaves de investimentos mesmo para quem já tinha o app iniciado.
+  if (localStorage.getItem(STORAGE_KEYS.INVESTMENTS) === null) {
+    saveToStorage(STORAGE_KEYS.INVESTMENTS, INITIAL_INVESTMENTS);
+  }
+  if (localStorage.getItem(STORAGE_KEYS.ASSET_ANALYSES) === null) {
+    saveToStorage(STORAGE_KEYS.ASSET_ANALYSES, INITIAL_ASSET_ANALYSES);
+  }
 }
 
 export function clearDatabase(): void {
@@ -39,6 +46,7 @@ export function clearDatabase(): void {
   saveToStorage(STORAGE_KEYS.GOALS, []);
   saveToStorage(STORAGE_KEYS.ALLOCATIONS, []);
   saveToStorage(STORAGE_KEYS.SNAPSHOTS, []);
+  saveToStorage(STORAGE_KEYS.INVESTMENTS, EMPTY_INVESTMENTS);
 
   localStorage.setItem(INITIALIZED_KEY, 'true');
 }
@@ -102,6 +110,15 @@ export async function deleteExpense(id: number): Promise<number> {
   expenses = expenses.filter(e => e.id !== id);
   saveToStorage(STORAGE_KEYS.EXPENSES, expenses);
   return initialLen - expenses.length;
+}
+
+export async function updateExpense(id: number, updates: Partial<Expense>): Promise<Expense | null> {
+  const expenses = await getExpenses();
+  const index = expenses.findIndex(e => e.id === id);
+  if (index === -1) return null;
+  expenses[index] = { ...expenses[index], ...updates };
+  saveToStorage(STORAGE_KEYS.EXPENSES, expenses);
+  return expenses[index];
 }
 
 // Goals
@@ -414,6 +431,7 @@ export function resetDatabase(): void {
   saveToStorage(STORAGE_KEYS.GOALS, INITIAL_GOALS);
   saveToStorage(STORAGE_KEYS.ALLOCATIONS, []);
   saveToStorage(STORAGE_KEYS.SNAPSHOTS, INITIAL_SNAPSHOTS);
+  saveToStorage(STORAGE_KEYS.INVESTMENTS, INITIAL_INVESTMENTS);
 
   localStorage.setItem(INITIALIZED_KEY, 'true');
 }
@@ -423,7 +441,9 @@ export function exportDatabaseData(): string {
     incomes: loadFromStorage(STORAGE_KEYS.INCOMES, []),
     expenses: loadFromStorage(STORAGE_KEYS.EXPENSES, []),
     goals: loadFromStorage(STORAGE_KEYS.GOALS, []),
-    snapshots: loadFromStorage(STORAGE_KEYS.SNAPSHOTS, [])
+    snapshots: loadFromStorage(STORAGE_KEYS.SNAPSHOTS, []),
+    investments: loadFromStorage(STORAGE_KEYS.INVESTMENTS, EMPTY_INVESTMENTS),
+    assetAnalyses: loadFromStorage(STORAGE_KEYS.ASSET_ANALYSES, [])
   }, null, 2);
 }
 
@@ -434,6 +454,8 @@ export function importDatabaseData(jsonStr: string): boolean {
     if (parsed.expenses) saveToStorage(STORAGE_KEYS.EXPENSES, parsed.expenses);
     if (parsed.goals) saveToStorage(STORAGE_KEYS.GOALS, parsed.goals);
     if (parsed.snapshots) saveToStorage(STORAGE_KEYS.SNAPSHOTS, parsed.snapshots);
+    if (parsed.investments) saveToStorage(STORAGE_KEYS.INVESTMENTS, parsed.investments);
+    if (parsed.assetAnalyses) saveToStorage(STORAGE_KEYS.ASSET_ANALYSES, parsed.assetAnalyses);
     localStorage.setItem(INITIALIZED_KEY, 'true');
     return true;
   } catch {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Baixa a versão mais recente do GitHub e reinstala.
-# Uso: bash scripts/atualizar.sh
+# Uso: bash termux/atualizar.sh
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -14,4 +14,4 @@ if [ -f package-lock.json ]; then npm ci; else npm install; fi
 echo "==> Gerando a versão final do site"
 npm run build
 
-echo "Atualizado! Ligue com: bash scripts/iniciar.sh"
+echo "Atualizado! Ligue com: bash termux/iniciar.sh"
